@@ -128,7 +128,7 @@ When data ready goes high, the ESP32-S3 reads the reply in one transfer, header 
 | Offset | Field | Type | Units |
 |---|---|---|---|
 | 0 | State | uint8 | — (see state values below) |
-| 1 | Fault flags | uint8 | — (bit layout: OPEN, see errors and safety) |
+| 1 | Fault flags | uint8 | — (see fault flags below) |
 
 **(PROPOSED) State values**
 
@@ -136,10 +136,22 @@ When data ready goes high, the ESP32-S3 reads the reply in one transfer, header 
 |---|---|---|
 | 0 | BOOT | System is switched on, starting up (checking IMU, motors not running yet) |
 | 1 | RUNNING | Balancing and following target from SET_ATTITUDE |
-| 2 | SAFE | Link lost, cube is in agreed safe behaviour |
+| 2 | SAFE | Link lost: winds down to 0° (level) and holds there |
 | 3 | FAULT | Hardware problem (IMU, motor etc.) |
 
-(OPEN) Does SAFE return to RUNNING automatically when commands resume? See errors and safety.
+(PROPOSED) SAFE returns to RUNNING only on a new SET_ATTITUDE. STATUS heartbeats alone keep it in SAFE, so a forgotten background script can't restart the cube.
+
+**(PROPOSED) Fault flags (STATUS byte 1)**
+
+Bits are ordered most urgent first. A 1 means the fault is active.
+
+| Bit | Mask | Fault |
+|---|---|---|
+| 0 | 0x01 | IMU fault |
+| 1 | 0x02 | Motor over-current |
+| 2 | 0x04 | Wheel saturated |
+| 3 | 0x08 | Low battery |
+| 4–7 | — | Spare (always 0) |
 
 
 ## 6. ACK, NACK and errors
@@ -193,12 +205,21 @@ Formula: Time on the wire (µs) = bytes × 8 ÷ clock (MHz)
 | Retry limit | 3 tries | 3 × 5 ms = 15 ms, enough tries to ride out brief glitch and quickly report a real fault |
 | Poll rate | 100 Hz (every 10 ms) | Upper limit of team's suggested 50-100 Hz plan |
 | Minimum gap between frames | 100 µs after CS goes high (TBC by Role 3) | Gives STM32 ample time to re-arm DMA for incoming bytes |
+| Heartbeat | Laptop sends STATUS every 200 ms | Lets the STM32 know the laptop is still there, and gives the laptop live state and faults |
+| Link-loss timeout | 1 s (5 missed heartbeats) | Long enough that a few lost heartbeats don't trip SAFE by mistake, short enough that the cube doesn't carry on long without the laptop |
 
 ### Missed polls
 
 - If retries run past the next poll time: Skip missed polls
   - Old readings become obsolete once there are newer readings
   - Sending old polls wastes bus time and delays the fresh reading
+
+### (PROPOSED) Link loss
+
+- Only SET_ATTITUDE and STATUS reset the link-loss timer. The ESP32-S3's own GET_ATTITUDE and READ_SENSORS polls don't, because they carry on even when the laptop has gone.
+- No SET_ATTITUDE or STATUS for 1 s: the STM32 goes to SAFE.
+- In SAFE the cube winds down to 0° and holds there. Holding a tilt would need constant wheel effort against gravity until the wheel saturates and the cube falls; level needs almost none. Motors off would drop the cube off the stand.
+- Leaving SAFE: a new SET_ATTITUDE only (see §5).
 
 
 ## 8. Worked examples (hex)
@@ -226,9 +247,10 @@ Checked with Python `struct.pack('<ff', 10.0, 0.0)` and `binascii.crc_hqx(data, 
 |---|---|---|---|---|
 | 1 | Axis order and sign convention | §4 | Role 2 | 23 Nov meeting |
 | 2 | Which IMU axes (X/Y/Z) map to cube axes 1 and 2? Is yaw used at all, given it drifts? | §5 (READ_SENSORS, GET_ATTITUDE) | Role 2/3 | 23 Nov meeting |
-| 3 | Fault flag bit layout | §5 (STATUS) | Role 3 (errors and safety) | 22 Nov |
-| 4 | Does SAFE return to RUNNING automatically when commands resume? | §5 (STATUS) | Role 3 | 22 Nov |
+| 3 | Fault flag bit layout (proposed in §5) | §5 (STATUS) | Role 3 | 22 Nov |
+| 4 | SAFE returns to RUNNING only on a new SET_ATTITUDE (proposed in §5) | §5 (STATUS) | Role 3 | 22 Nov |
 | 5 | Minimum gap between frames (100 µs) | §7 | Role 3 | 23 Nov meeting |
+| 6 | Link-loss rules: 1 s timeout, only SET_ATTITUDE/STATUS reset it, wind down to 0° (proposed in §7) | §7 | Role 3 | PDR |
 
 ### Version history
 
