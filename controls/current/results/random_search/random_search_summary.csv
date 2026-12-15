@@ -1,0 +1,12 @@
+quantity,value
+runs,50
+simulations per run,80
+median of the best costs,1.00481
+lowest best cost,0.795936
+highest best cost,1.47812
+run closest to the median,3
+best cost of that run,1.00162
+Kp of that run,3.92695
+Kd of that run,1.04566
+Kw of that run,0.000318871
+kb of that run,0.000135381
