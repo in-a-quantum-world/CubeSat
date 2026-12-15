@@ -1,0 +1,16 @@
+# MATLAB and Simulink
+slprj/
+*.slxc
+*.asv
+*.autosave
+
+# Python
+__pycache__/
+*.pyc
+
+# raw tuning output, rebuilt by controls/current/tuning/run_tune3c.py
+*.npz
+
+# OS
+.DS_Store
+Thumbs.db

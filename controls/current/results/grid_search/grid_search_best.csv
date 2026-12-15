@@ -1,0 +1,10 @@
+quantity,value
+simulations,11664
+"points per gain (Kp, Kd, Kw, kb)","12, 12, 9, 9"
+best cost,0.801686
+Kp at the best point,4.17253
+Kd at the best point,0.731315
+Kw at the best point,0.000232154
+kb at the best point,4.86246e-05
+grid points where all 16 cubes stayed up,1053
+grid points where at least one cube fell,10611

@@ -1,0 +1,15 @@
+result,hand_tuned,grid_search,bayesian_optimisation
+cubes,2000,2000,2000
+fell when released from 1 deg (%),3.7,2.75,2.75
+fell after an 8 deg/s knock (%),5.25,4.95,5
+fell in the chirp test (%),0.05,0,0
+fell while holding for 20 s (%),0,0,0
+"settling time after 1 deg, median (s)",0.785,1.845,1.94
+"settling time after 1 deg, 95th percentile (s)",5.86,2.965,2.42
+"rms tilt in the chirp test, median (deg)",0.113364,0.073443,0.0684719
+"rms tilt in the chirp test, 95th percentile (deg)",0.18506,0.114463,0.109373
+"power while holding, median (W)",0.178302,0.0820651,0.0856555
+"power while holding, 95th percentile (W)",0.546486,0.195422,0.20161
+"wheel speed while holding, median (rpm)",30.7763,17.7541,16.6648
+16-cube cost,1.45585,0.801686,0.777504
+cost on the nominal cube,1,0.663478,0.633296

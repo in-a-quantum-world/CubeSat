@@ -1,0 +1,12 @@
+quantity,value
+simulations per run,80
+start points (Sobol),12
+Kp at the best point of seed 0,4.00362
+Kd at the best point of seed 0,0.864298
+Kw at the best point of seed 0,0.000322933
+kb at the best point of seed 0,6.75521e-05
+"best cost, seed 0",0.777504
+"best cost, seed 1",0.779228
+"best cost, seed 2",0.788272
+"best cost, seed 3",0.930013
+"best cost, seed 4",0.779281
