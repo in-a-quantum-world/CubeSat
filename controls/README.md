@@ -1,24 +1,24 @@
 # Controls
 
 One-axis model, controller and tuning for the cube balancing on its stand.
-Everything in `current` uses the Structures V5.1 numbers.
 
 ## Design values
 
 | Quantity | Value |
 |---|---|
-| Mass, cube and stand | 0.794 kg |
-| Pivot to centre of mass, L | 152.8 mm |
-| Inertia about the pivot, I | 0.0206 kg m^2 |
+| Mass (cube and stand) | 0.794 kg |
+| Pivot to centre of mass Length | 152.8 mm |
+| Inertia about the pivot | 0.0206 kg m^2 |
 | Wheel inertia, I_w | 5.0e-5 kg m^2 |
 | MgL | 1.19 N m/rad |
 | Unstable pole | 7.6 1/s (tilt doubles every 91 ms) |
 | Motor | GM2804, Kv 168 rpm/V, 9 ohm, 1.5 A limit, 3S pack (9.0 to 12.6 V) |
 | Stall torque at 11.1 V | 0.070 N m |
-| Control loop | 200 Hz, 15 ms measurement lag |
 
-The winding resistance still has to be measured. The motor spin test notes
-about 5.6 ohm, and the model uses 9 ohm.
+The control loop runs at 200Hz, and we have added a 15ms lag to account for measurement time from the IMU.
+
+The winding resistance still has to be measured: the motor spin test notes
+about 5.6 ohm and our model uses 9 ohm.
 
 ## Controller
 
@@ -30,9 +30,9 @@ centre-of-mass offset does not need an integral term.
 
 ## Gains
 
-The cost is a weighted sum of four test results (chirp 0.4, recovery 0.2,
-offset 0.2, power 0.2), each divided by the hand-tuned result on the nominal
-cube and averaged over 16 randomised cubes. It has no unit and lower is better.
+We created a cost function which is a weighted sum of four test results, namely chirp, recovery, offset and power which are each divided by the
+hand tuned result on the nominal cube and then averaged over 16 randomised cube specs. 
+Here are the results of the obtained controller parameters using this approach:
 
 | Method | Simulations | Cost | Kp | Kd | Kw | kb |
 |---|---|---|---|---|---|---|
@@ -44,7 +44,7 @@ cube and averaged over 16 randomised cubes. It has no unit and lower is better.
 Kp is in N m/rad, Kd and Kw in N m s/rad. The Bayesian gains are the ones in
 `current/firmware/svarog_controller.h`.
 
-## Monte Carlo, 2,000 randomised cubes
+## Monte Carlo across 2,000 randomised cubes
 
 | Result | Hand-tuned | Tuned |
 |---|---|---|
@@ -57,15 +57,15 @@ Kp is in N m/rad, Kd and Kw in N m s/rad. The Bayesian gains are the ones in
 The falls happen at low battery voltage. With the tuned gains no cube fell
 above 11.4 V.
 
-## Folders
+## Folders outline
 
 | Folder | Contents |
 |---|---|
-| `current/matlab` | Model and analysis scripts. Run `part1` to `part4` in order. `part3b` builds the Simulink model. |
+| `current/matlab` | Model and analysis scripts |
 | `current/tuning` | Python simulation, the three searches and the Monte Carlo |
 | `current/results` | Tables and figures: `grid_search`, `bayesian_optimisation`, `random_search`, `monte_carlo` |
-| `current/firmware` | `svarog_controller.h`, the controller with the tuned gains |
-| `outdated` | The MATLAB and Simulink model from before V5.1 |
+| `current/firmware` | `svarog_controller.h` the controller with the tuned gains |
+| `outdated` | The MATLAB and Simulink model from earlier, no longer in use |
 
 ## Reproducing the results
 
